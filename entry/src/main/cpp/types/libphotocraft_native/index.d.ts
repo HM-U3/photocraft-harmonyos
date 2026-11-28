@@ -18,6 +18,14 @@ export const setLocale: (tag: string) => void;
 /** 把系统选择器读到的文件交给编辑器。 */
 export const openFile: (name: string, data: ArrayBuffer) => boolean;
 
+/**
+ * 这个文件引擎能不能打开（只看文件头，不解码）。
+ *
+ * 选择器不再按扩展名过滤，所有文件都列出来；选中后先问这里，返回 false 就提示
+ * 「不支持该文件格式」，不要送进引擎等它悄悄失败。
+ */
+export const canImport: (name: string, data: ArrayBuffer) => boolean;
+
 /** 把当前文档编码成 PNG 交给 ArkTS 另存。 */
 export const exportPng: () => ArrayBuffer | undefined;
 

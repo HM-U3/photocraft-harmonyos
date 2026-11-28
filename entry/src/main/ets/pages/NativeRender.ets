@@ -425,6 +425,15 @@ struct NativeRender {
     return this.getUIContext().getHostContext() as common.UIAbilityContext | undefined;
   }
 
+  /** 底部浮出的短提示（不打断操作）。 */
+  private toast(message: string): void {
+    try {
+      this.getUIContext().getPromptAction().showToast({ message: message, duration: 2400 });
+    } catch (err) {
+      console.error('[PhotoCraft] toast 失败: ' + JSON.stringify(err));
+    }
+  }
+
   /** 菜单「文件 → 打开」：系统选择器 → 读字节 → 交给编辑器。 */
   private async pickOpen(): Promise<void> {
     if (this.busy) {
@@ -438,10 +447,10 @@ struct NativeRender {
         return;
       }
       const viewPicker = new picker.DocumentViewPicker(ctx);
-      const uris: string[] = await viewPicker.select({
-        maxSelectNumber: 1,
-        fileSuffixFilters: ['.png', '.jpg', '.jpeg', '.webp', '.psd', '.tif', '.tiff', '.gif', '.bmp']
-      });
+      // 不传 fileSuffixFilters：选择器里所有文件都列出来。
+      // 引擎认不认这个格式由 canImport 按文件头判断，不认识就提示，
+      // 比按扩展名过滤更准确（RAW 的扩展名有十几种，还可能被改错）。
+      const uris: string[] = await viewPicker.select({ maxSelectNumber: 1 });
       if (uris.length === 0) {
         return;
       }
@@ -449,14 +458,25 @@ struct NativeRender {
       const name: string = uri.split('/').pop() ?? 'image';
       const file = fs.openSync(uri, fs.OpenMode.READ_ONLY);
       const size: number = fs.statSync(file.fd).size;
+      if (size <= 0) {
+        fs.closeSync(file);
+        this.toast('无法打开 ' + name + '：文件是空的');
+        return;
+      }
       const buffer: ArrayBuffer = new ArrayBuffer(size);
       fs.readSync(file.fd, buffer);
       fs.closeSync(file);
+      if (!native.canImport(name, buffer)) {
+        console.info('[PhotoCraft] canImport false: ' + name + ' ' + size + 'B');
+        this.toast('无法打开 ' + name + '：不支持该文件格式');
+        return;
+      }
       const ok: boolean = native.openFile(name, buffer);
       console.info('[PhotoCraft] openFile ' + name + ' ' + size + 'B -> ' + ok);
     } catch (err) {
       const e = err as BusinessError;
       console.error('[PhotoCraft] 打开文件失败: ' + JSON.stringify(e));
+      this.toast('无法打开文件：' + (e.message ?? '读取失败'));
     } finally {
       this.busy = false;
     }

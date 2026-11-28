@@ -15,8 +15,9 @@
 
 ## 功能
 
-图层与蒙版、混合模式、画笔 / 橡皮 / 渐变 / 文字 / 形状、选区与裁剪、色彩调整、滤镜、PSD 打开，
-导出 PNG / JPEG / PSD。
+图层与蒙版、混合模式、画笔 / 橡皮 / 渐变 / 文字 / 形状、选区与裁剪、色彩调整、滤镜。
+打开 PSD / PSB、相机 RAW（DNG、CR2、NEF、ARW、RAF 等，Develop 成 16 位 ProPhoto RGB）、
+PNG / JPEG / WebP / TIFF；导出 PNG / JPEG / PSD。
 
 ## 环境要求
 

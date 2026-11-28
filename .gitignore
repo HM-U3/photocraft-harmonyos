@@ -24,3 +24,7 @@
 
 # 引擎二进制：十余 MB，由 tools/build_engine_native/build_ohos.sh 现编，不进版本库
 **/libs/
+
+# 上架专用素材与自查清单（AGC 图标、隐私说明、市场检查表），只留本机
+/docs/market/
+/dist/

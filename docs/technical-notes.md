@@ -350,6 +350,43 @@ ArkTS 没有「直接给某个坐标送一个字符」的能力，只能借一�
 
 轮询间隔是权衡：80 ms 对「点菜单后多久弹选择器」已经无感，又不至于空转浪费。
 
+### 7.1 选择器不按后缀过滤，认不认识交给引擎
+
+`DocumentViewPicker.select()` 原来传 `fileSuffixFilters`（只列 png/jpg/psd…），结果 RAW 那十几种
+扩展名、以及后缀写错的文件都选不到。现在不传这个字段，**所有文件都列出来**；选中后先问一次
+`native.canImport(name, buffer)`：
+
+```rust
+let ok = match photocraft_io::import_preflight(&name, bytes) {
+    ImportPreflight::Flat => photocraft_codecs::detect(bytes).is_some(),
+    _ => true,
+};
+```
+
+命中专用导入器（PSD、相机 RAW、SVG、PDF、Affinity、XCF、ORA、KRA…）就放行；落回 `Flat` 的
+必须有 codec 签名才算数。返回 false 时 ArkTS 弹 `showToast`「无法打开 X：不支持该文件格式」，
+不再把文件塞进 inbox 让它在渲染线程里失败 —— 引擎自己的 `open_failed` 只写日志加状态栏通知，
+全屏画布下几乎看不见。
+
+判定只看文件头，不解码，60 MB 的 RAW 也是一瞬间。
+
+### 7.2 鸿蒙读不到 cgroup，导入预算会被算成 32 KiB
+
+导入前的内存闸门用 `photocraft_raster::memory::system::snapshot()` 量可用内存。Linux 分支读
+`/proc/meminfo` 的 `MemAvailable`，再用人所在 cgroup 的限值收窄；**cgroup 存在但读不到时
+fail-closed 成 `available_ram = Some(0)`**。
+
+鸿蒙上正好踩这个：app 进程读 `/proc/meminfo` 没问题（实测 MemAvailable ≈ 2.9 GB），但
+`/sys/fs/cgroup` 被 SELinux 挡住，于是预算算成 32 KiB，任何 PSD / RAW 都报：
+
+```
+PSD import needs an estimated 2346525 bytes of pixel memory; limit is 32768 bytes.
+```
+
+移植补丁在 `system.rs` 里给 `target_env = "ohos"` 开了口子：cgroup 读不到时回退到
+`/proc/meminfo` 的值（`constraint_unreadable` 仍然置真，让上层知道限值是估计的）。
+桌面 Linux 的 fail-closed 行为不变。
+
 ## 8. 中文字体
 
 引擎自带字体没有 CJK 字形。宿主按顺序探测系统字体并注册为**最低优先级**回退：
