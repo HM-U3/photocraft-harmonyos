@@ -471,3 +471,25 @@ HDC="D:/DevEco Studio/sdk/default/openharmony/toolchains/hdc.exe"
 
 新增本地类型依赖后要跑一次 `ohpm install --all`，否则 `entry/oh_modules` 是空的、
 声明不会生效（hvigor 不会自动装 file: 依赖）。
+
+## 11. 上游 0.24.3 的移植面变化
+
+引擎从 v0.23.1 跳到 v0.24.3，宿主侧要跟着改的五处（都在 `apps/photocraft-ohos/src/lib.rs` 里）：
+
+| 0.23.1 的写法 | 0.24.3 的替代 |
+|---|---|
+| `Services::file_dialog` | 只在 wasm 目标里存在了。原生宿主实现 `craft::host::Files`（本工程是 `OhosFiles`）：`pick` 只发请求，真正的字节从 ArkTS 的 `open_file` + inbox 走；`Save` 返回 `Picked::Saved { path }`；`can_pick() = true`、`browser_saves() = false` |
+| `encode_png` 服务 | 已删除，导出走引擎自己的编码器 |
+| `RenderState` 字段可直接改 | 字段私有化，改为 `WgpuSetup::Existing` + `RenderState::create_without_surface(..., target_format_for, ...)`。`target_format_for` 是函数指针，不能用闭包（闭包会捕获 `&Instance`，生命周期对不上） |
+| 偏好的 load/save 钩子 | `craft::settings::SettingsStore::open_with(prefs::store_options(Some(&dir)))` |
+| 自己的工具栏实现 | 换成 craft 的 `ToolRail` 组件 |
+
+另外两处在 UI 层：`Frame` 与 egui 的类型重名，用 `Frame as PolicyFrame` 消歧；关闭 `eframe`
+feature 后 `Storage` 与 `raw-window-handle` 的实现缺失，要补一个空 `Storage` trait 和
+`HasWindowHandle` / `HasDisplayHandle` 的 `NotSupported` 兜底。
+
+代价是包体明显变大：`libphotocraft_native.so` 从 97 MB 涨到 255 MB，其中 `.text` 从 52 MB
+涨到 137 MB。不是符号没剥（`llvm-strip --strip-all` 只省 62 MB），也不是 crate 重复编译
+（重复的 `read_fonts` / `usvg` / `vello_cpu` 加起来不足 40 MB），是上游新增的
+`craft-ui-patterns` / `craft-ui-widgets` 两个框架加泛型单态化。上架包因此只保留 `arm64-v8a`：
+工程不再带 x86_64 的预置库，`.app` 从 290 MB 降回 93 MB。

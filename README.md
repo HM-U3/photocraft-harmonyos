@@ -11,13 +11,14 @@
 
 工具、图层、画笔、对话框全都是上游那一套代码，移植层只负责四件事：
 把渲染挂到鸿蒙的窗口上、把触摸/鼠标/键盘翻译成引擎的输入事件、把「打开文件 / 保存文件 / 打开链接」、进行汉化。
-当前基于上游 **v0.23.1**。
+当前基于上游 **v0.24.3**。
 
 ## 功能
 
-图层与蒙版、混合模式、画笔 / 橡皮 / 渐变 / 文字 / 形状、选区与裁剪、色彩调整、滤镜。
+图层与蒙版、混合模式、画笔 / 橡皮 / 渐变 / 文字 / 形状、选择画笔与调整画笔、选区与裁剪、色彩调整、滤镜。
 打开 PSD / PSB、相机 RAW（DNG、CR2、NEF、ARW、RAF 等，Develop 成 16 位 ProPhoto RGB）、
-PNG / JPEG / WebP / TIFF；导出 PNG / JPEG / PSD。
+PNG / JPEG / WebP / TIFF；导出 PNG / JPEG / PSD / TIFF（可选压缩方式与透明通道）。
+工具栏可自定义排序，视图可左右旋转。
 
 ## 环境要求
 
@@ -29,13 +30,13 @@ PNG / JPEG / WebP / TIFF；导出 PNG / JPEG / PSD。
 
 ## 构建与安装
 
-仓库里不含引擎二进制（`.so` 约 84 MB），需要自己编一次。
+仓库里不含引擎二进制（`.so` 约 255 MB），需要自己编一次。
 
 **1. 取源码**
 
 ```bash
 git clone https://github.com/HM-U3/photocraft-harmonyos.git
-# 引擎：storytold/photocraft 的 v0.23.1
+# 引擎：storytold/photocraft 的 v0.24.3
 # 语言包：storytold/craft-i18n，提交号见上游仓库的 craft-i18n.rev
 ```
 
