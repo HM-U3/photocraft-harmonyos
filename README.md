@@ -1,3 +1,5 @@
+> **懒得自己编译？** 直接在**华为应用市场**搜索「雕光」下载安装。
+
 # 雕光 · PhotoCraft for HarmonyOS
 ### 本程序完全由AI（DeepSeek-V4.1-flash）移植。测试由本人完成，难免存在疏漏，敬请谅解。
 
@@ -11,7 +13,7 @@
 
 工具、图层、画笔、对话框全都是上游那一套代码，移植层只负责四件事：
 把渲染挂到鸿蒙的窗口上、把触摸/鼠标/键盘翻译成引擎的输入事件、把「打开文件 / 保存文件 / 打开链接」、进行汉化。
-当前基于上游 **v0.24.3**。
+当前基于上游 **v0.24.6**。
 
 ## 功能
 
@@ -36,7 +38,7 @@ PNG / JPEG / WebP / TIFF；导出 PNG / JPEG / PSD / TIFF（可选压缩方式�
 
 ```bash
 git clone https://github.com/HM-U3/photocraft-harmonyos.git
-# 引擎：storytold/photocraft 的 v0.24.3
+# 引擎：storytold/photocraft 的 v0.24.6
 # 语言包：storytold/craft-i18n，提交号见上游仓库的 craft-i18n.rev
 ```
 

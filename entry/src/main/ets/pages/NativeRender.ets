@@ -43,6 +43,9 @@ struct NativeRender {
   @State private startFailed: boolean = false;
   private busy: boolean = false;
   private pollTimer: number = -1;
+  // 右键/中键按下时记住键值：HarmonyOS 在 Release/Move 事件里常把 button 报成 None，
+  // 直接映射会让引擎看到"左键抬起"，右键的按下就一直挂着，二级菜单也因此不响应右键。
+  private mouseButton: number = 0;
   /** 文件名 → 用户上次选定的保存位置，第二次保存不再弹框。 */
   private savedTo: Map<string, string> = new Map();
   private dataDir: string = '';
@@ -641,6 +644,18 @@ struct NativeRender {
             button = 1;
           } else if (event.button === MouseButton.Middle) {
             button = 2;
+          }
+          if (phase === 0) {
+            // 按下以事件自己的键值为准。临时留一条全键值日志：确认真机的右键
+            // 到底走不走 onMouse、报的是哪个键（之前的右键专用日志一条都没出现）。
+            this.mouseButton = button;
+            console.error('[PhotoCraft] mouse press button=' + event.button + ' mapped=' + button + ' x=' + event.x + ' y=' + event.y);
+          } else if (event.button === MouseButton.None) {
+            // 抬起/移动不带键值时沿用按下的那个，否则右键会被当成左键抬起。
+            button = this.mouseButton;
+          }
+          if (phase === 2) {
+            this.mouseButton = 0;
           }
           try {
             native.mouse(phase, button, event.x, event.y);
