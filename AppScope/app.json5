@@ -2,8 +2,8 @@
   "app": {
     "bundleName": "com.photocraft.hmos",
     "vendor": "photocraft",
-    "versionCode": 2004001,
-    "versionName": "2.4.1",
+    "versionCode": 2004002,
+    "versionName": "2.4.2",
     "icon": "$media:app_icon",
     "label": "$string:app_name",
     "minAPIVersion": 12,
